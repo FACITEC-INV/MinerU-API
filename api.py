@@ -1,3 +1,5 @@
+from benchmark_metrics import Benchmark
+
 from fastapi import FastAPI, UploadFile, File
 from fastapi.responses import JSONResponse
 from PIL import Image
@@ -10,6 +12,8 @@ from ci_parser import CIParser
 # -----------------------------
 # 🔹 Inicializar API
 # -----------------------------
+metrics = None
+
 app = FastAPI(title="MinerU OCR API")
 
 llm = None
@@ -21,6 +25,8 @@ parser = None
 # -----------------------------
 @app.on_event("startup")
 async def startup_event():
+    global metrics
+    metrics = Benchmark()
     global llm, client, parser
 
     llm = LLM(
@@ -34,6 +40,7 @@ async def startup_event():
     )
 
     parser = CIParser()
+    metrics.loaded()
 
     print("✅ MinerU + parser inicializados correctamente")
 
@@ -59,6 +66,7 @@ async def shutdown_event():
 # -----------------------------
 # 🔹 Endpoint OCR
 # -----------------------------
+@app.post("/benchmark/")
 @app.post("/ocr/")
 async def ocr_image(file: UploadFile = File(...)):
     global client, parser
@@ -72,11 +80,11 @@ async def ocr_image(file: UploadFile = File(...)):
         image = Image.open(BytesIO(image_bytes)).convert("RGB")
 
         # Ejecutar extracción MinerU
-        extracted_blocks = client.two_step_extract(image)
+        extracted_blocks, benchmark = metrics.measure(lambda: list(client.two_step_extract(image)))
 
         # Convertir a DataFrame y filtrar contenido textual
         df = pd.DataFrame(extracted_blocks)
-        textos = df[df['content'].notnull()]['content']
+        textos = df["content"].dropna() if "content" in df else []
         resultado = "\n".join(textos)
 
         # Parsear
@@ -84,7 +92,9 @@ async def ocr_image(file: UploadFile = File(...)):
 
         return {
             "raw_text": resultado,
-            "json": parsed
+            "json": parsed,
+            "benchmark": benchmark,
+            **benchmark
         }
 
     except Exception as e:

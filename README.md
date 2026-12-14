@@ -25,7 +25,7 @@ uv pip install "mineru-vl-utils[vllm]" fastapi uvicorn pillow pandas fuzzywuzzy
 
 - `app.py`: Local script that reads `input/image.jpg`, extracts text, and parses it.
 - `api.py`: FastAPI service with OCR + parsing endpoint.
-- `benchmark.py`: FastAPI service for load-time and inference benchmark metrics.
+- `benchmark.py`: Compatibility entry point for the unified API.
 - `ci_parser.py`: Fuzzy parser that maps OCR text into structured fields.
 
 ## Quick Start (Local Script)
@@ -86,34 +86,9 @@ Example response:
 }
 ```
 
-## Run the Benchmark API
+## Benchmark integrado
 
-Start server:
-
-```powershell
-uvicorn benchmark:app --host 0.0.0.0 --port 8001
-```
-
-Endpoint:
-
-- `POST /benchmark/` with an image file (`multipart/form-data`, field name: `file`)
-
-Example request:
-
-```powershell
-curl -X POST "http://127.0.0.1:8001/benchmark/" -F "file=@input/image.jpg"
-```
-
-Example response:
-
-```json
-{
-  "load_time_s": 8.374,
-  "gpu_load_peak_mb": 3210.42,
-  "inference_time_s": 0.684,
-  "gpu_inference_peak_mb": 3428.17
-}
-```
+`POST /ocr/` devuelve tambien `benchmark` con las cuatro metricas. `/benchmark/` es un alias del mismo endpoint; no requiere otro servidor. Ver [instrucciones comunes](../README.md).
 
 ## Notes
 
