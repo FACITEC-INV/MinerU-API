@@ -6,7 +6,7 @@ import pandas as pd
 from ci_parser import CIParser
 
 llm = LLM(
-    model="opendatalab/MinerU2.5-2509-1.2B",
+    model="opendatalab/MinerU2.5-Pro-2605-1.2B",
     logits_processors=[MinerULogitsProcessor]  # if vllm>=0.10.1
 )
 

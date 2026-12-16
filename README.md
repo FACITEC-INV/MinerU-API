@@ -38,7 +38,7 @@ python app.py
 
 What it does:
 
-- Loads the model `opendatalab/MinerU2.5-2509-1.2B`
+- Loads the model `opendatalab/MinerU2.5-Pro-2605-1.2B`
 - Reads `input/image.jpg`
 - Extracts OCR blocks
 - Joins text content
@@ -94,3 +94,14 @@ Example response:
 
 - The first model load can take time and use significant GPU memory.
 - If your environment cannot use CUDA, behavior and performance may vary.
+
+## Actualizacion del checkpoint
+
+`api.py` y `app.py` utilizan ahora `opendatalab/MinerU2.5-Pro-2605-1.2B`, siguiendo el ejemplo oficial `vllm-engine` con `MinerUClient` y `MinerULogitsProcessor`:
+https://huggingface.co/opendatalab/MinerU2.5-Pro-2605-1.2B
+
+Este es el checkpoint actualizado de la familia MinerU2.5 compatible con la integracion elegida. La version del producto MinerU 4.x es independiente de este checkpoint; no se migra aqui a su nueva API.
+
+Se conserva el parser y el benchmark. La compatibilidad del entorno comunicado (`mineru-vl-utils 0.2.5`, `vllm 0.11.2`) con este checkpoint debe comprobarse en el servidor; no se instalaron nuevas dependencias ni se ejecutaron inferencias en esta actualizacion.
+
+Copiar los archivos al servidor y reiniciar la API. Guardar nuevas mediciones en una carpeta separada, por ejemplo `resultado/mineru_pro2605`. El evaluador experimental existente sigue leyendo `resultado/mineru` con la etiqueta historica MinerU2.5; adaptar su configuracion antes de evaluar las nuevas mediciones.

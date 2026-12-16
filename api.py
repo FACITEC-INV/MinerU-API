@@ -14,7 +14,7 @@ from ci_parser import CIParser
 # -----------------------------
 metrics = None
 
-app = FastAPI(title="MinerU OCR API")
+app = FastAPI(title="MinerU2.5-Pro 2605 OCR API")
 
 llm = None
 client = None
@@ -30,7 +30,7 @@ async def startup_event():
     global llm, client, parser
 
     llm = LLM(
-        model="opendatalab/MinerU2.5-2509-1.2B",
+        model="opendatalab/MinerU2.5-Pro-2605-1.2B",
         logits_processors=[MinerULogitsProcessor]
     )
 
