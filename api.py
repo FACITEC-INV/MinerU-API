@@ -42,7 +42,7 @@ async def startup_event():
     parser = CIParser()
     metrics.loaded()
 
-    print("✅ MinerU + parser inicializados correctamente")
+    print(f"MinerU: arranque completado en {metrics.load_time:.3f} segundos (modelo y parser)", flush=True)
 
 # -----------------------------
 # 🔹 Shutdown Event
